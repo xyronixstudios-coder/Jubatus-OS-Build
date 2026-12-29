@@ -272,6 +272,8 @@ cd packages && sha256sum *.deb > PACKAGES-SHA256SUMS
 
 Three large packages (`jubatus-remote`, `xyronix-ai`, `Jubatus-Media-Writer`) are not stored in Git. Download them from the Releases page of this repository into `packages/` before building.
 
+Three large packages (`jubatus-remote`, `xyronix-ai`, `Jubatus-Media-Writer`) are not stored in Git. Download them from the Releases page of this repository into `packages/` before building.
+
 ### Build commands
 
 ```sh
