@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Jubatus
+Description=Jubatus OS boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/jubatus
+ScriptFile=/usr/share/plymouth/themes/jubatus/jubatus.script

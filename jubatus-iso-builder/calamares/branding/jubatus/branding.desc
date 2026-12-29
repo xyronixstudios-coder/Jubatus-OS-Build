@@ -1,0 +1,11 @@
+componentName: jubatus
+strings: {productName: Jubatus OS, shortProductName: Jubatus, version: "3.0", shortVersion: "3.0", versionedName: Jubatus OS 3.0, shortVersionedName: Jubatus 3.0, bootloaderEntryName: Jubatus}
+images: {productLogo: logo.png, productIcon: logo.png, productWelcome: logo.png}
+sidebar: widget,top
+navigation: widget,bottom
+windowExpanding: normal
+windowPlacement: center
+windowSize: 70em,42em
+slideshow: show.qml
+slideshowAPI: 2
+style: {SidebarBackground: "#14110f", SidebarText: "#f7f1e8", SidebarTextCurrent: "#1b1208", SidebarBackgroundCurrent: "#f2a93b"}

@@ -1,0 +1,8 @@
+jubatus-iso-builder/out/
+jubatus-iso-builder/.patch-backups/
+__pycache__/
+*.iso
+*.iso.bak
+packages/jubatus-remote_1.0.0_amd64.deb
+packages/xyronix-ai_2.2.0_amd64.deb
+packages/Jubatus-Media-Writer-1.0.4-amd64.deb

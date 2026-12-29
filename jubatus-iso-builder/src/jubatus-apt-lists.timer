@@ -1,0 +1,7 @@
+[Unit]
+Description=Retry package list download until it succeeds
+[Timer]
+OnBootSec=40s
+OnUnitInactiveSec=5min
+[Install]
+WantedBy=timers.target

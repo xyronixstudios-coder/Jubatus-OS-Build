@@ -1,0 +1,93 @@
+# Jubatus OS acilis ekrani: nefes alan kehribar isik, logo ve etrafinda donen kuyruklu yildiz.
+Window.SetBackgroundTopColor(0.043, 0.035, 0.027);
+Window.SetBackgroundBottomColor(0.043, 0.035, 0.027);
+
+W = Window.GetWidth(); H = Window.GetHeight();
+cx = Window.GetX() + W / 2; cy = Window.GetY() + H * 0.44;
+TAU = 6.283185307;
+
+glow_img = Image("glow.png"); glow = Sprite(glow_img);
+glow.SetPosition(cx - glow_img.GetWidth() / 2, cy - glow_img.GetHeight() / 2, 1);
+
+logo_img = Image("logo.png"); logo = Sprite(logo_img);
+logo.SetPosition(cx - logo_img.GetWidth() / 2, cy - logo_img.GetHeight() / 2, 10);
+logo.SetOpacity(0);
+
+R = 150;
+ring_img = Image("ring.png");
+for (i = 0; i < 72; i++) {
+    a = TAU * i / 72;
+    ring[i] = Sprite(ring_img);
+    ring[i].SetPosition(cx + R * Math.Cos(a) - ring_img.GetWidth() / 2, cy + R * Math.Sin(a) - ring_img.GetHeight() / 2, 2);
+    ring[i].SetOpacity(0.35);
+}
+
+head_img = Image("head.png"); tail_img = Image("tail.png");
+N = 36;
+for (i = 0; i < N; i++) {
+    if (i == 0) img = head_img; else img = tail_img;
+    k = 1 - i / N;
+    comet[i] = Sprite(img);
+    comet[i].SetOpacity(k * k);
+    echo_[i] = Sprite(img);
+    echo_[i].SetOpacity(k * k * 0.35);
+}
+
+track_img = Image("track.png"); fill_img = Image("fill.png");
+bw = track_img.GetWidth(); bh = track_img.GetHeight();
+bx = cx - bw / 2; by = Window.GetY() + H * 0.82;
+track = Sprite(track_img); track.SetPosition(bx, by, 3);
+fill = Sprite(); fill.SetPosition(bx, by, 4);
+
+t = 0; progress = 0;
+
+fun place(s, angle, z) {
+    s.SetPosition(cx + R * Math.Cos(angle) - s.GetImage().GetWidth() / 2,
+                  cy + R * Math.Sin(angle) - s.GetImage().GetHeight() / 2, z);
+}
+
+fun refresh() {
+    t++;
+    logo.SetOpacity(Math.Min(1, t / 35));
+    glow.SetOpacity(Math.Min(1, t / 50) * (0.75 + 0.25 * Math.Sin(t / 28)));
+    # hizlanip yavaslayan donus
+    head = t * 0.062 + 0.55 * Math.Sin(t * 0.031);
+    for (i = 0; i < N; i++) {
+        place(comet[i], head - i * 0.055, 6);
+        place(echo_[i], head + TAU / 2 - i * 0.04, 5);
+    }
+}
+Plymouth.SetRefreshFunction(refresh);
+
+fun on_progress(duration, p) {
+    if (p > progress) progress = p;
+    w = Math.Int(bw * progress);
+    if (w >= 4) fill.SetImage(fill_img.Scale(w, bh));
+}
+Plymouth.SetBootProgressFunction(on_progress);
+
+# Sifreli disk parolasi: yazilan her karakter icin bir nokta
+bullet_img = Image("bullet.png");
+fun clear_bullets() {
+    for (i = 0; i < 32; i++) if (bullet[i]) bullet[i].SetOpacity(0);
+}
+fun ask(count) {
+    track.SetOpacity(0); fill.SetOpacity(0);
+    clear_bullets();
+    if (count > 32) count = 32;
+    total = Math.Max(count, 1) * 22;
+    for (i = 0; i < Math.Max(count, 1); i++) {
+        if (!bullet[i]) bullet[i] = Sprite(bullet_img);
+        bullet[i].SetPosition(cx - total / 2 + i * 22, by - 8, 20);
+        if (count == 0) bullet[i].SetOpacity(0.25); else bullet[i].SetOpacity(1);
+    }
+}
+fun on_password(prompt, bullets) {
+    ask(bullets);
+    text = Image.Text(prompt, 0.97, 0.95, 0.91);
+    if (text) { label.SetImage(text); label.SetPosition(cx - text.GetWidth() / 2, by - 48, 20); label.SetOpacity(1); }
+}
+fun on_normal() { clear_bullets(); label.SetOpacity(0); track.SetOpacity(1); fill.SetOpacity(1); }
+label = Sprite();
+Plymouth.SetDisplayPasswordFunction(on_password);
+Plymouth.SetDisplayNormalFunction(on_normal);

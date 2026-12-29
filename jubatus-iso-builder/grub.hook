@@ -1,0 +1,53 @@
+#!/bin/sh
+set -e
+echo "--- binary/live icerigi:"; ls -la live | head -30
+B="boot=live components username=jubatus hostname=jubatus quiet splash loglevel=3 plymouth.ignore-serial-consoles"
+mb=$(cd live && ls memtest*.bin 2>/dev/null | head -1 || true); me=$(cd live && ls memtest*.efi 2>/dev/null | head -1 || true)
+k=$(cd live && ls vmlinuz* 2>/dev/null | head -1); r=$(cd live && ls initrd* 2>/dev/null | head -1)
+[ -n "$k" ] && [ -n "$r" ] || { echo "HATA: kernel/initrd live/ icinde yok"; ls -la live; exit 1; }
+e() { printf 'menuentry "%s" {\n linux /live/%s %s %s\n initrd /live/%s\n}\n' "$1" "$k" "$B" "$2" "$r"; }
+{ cat <<'G'
+set default=0
+set timeout=10
+insmod part_gpt
+insmod part_msdos
+insmod iso9660
+insmod all_video
+insmod gfxterm
+insmod gfxmenu
+insmod png
+search --no-floppy --set=root --file /live/filesystem.squashfs
+G
+if [ "__V__" = tui ]; then cat <<'G'
+set menu_color_normal=light-green/black
+set menu_color_highlight=black/light-green
+set color_normal=light-green/black
+set color_highlight=black/light-green
+terminal_output console
+G
+else cat <<'G'
+loadfont /boot/grub/live/font.pf2
+loadfont unicode
+set gfxmode=auto
+set gfxpayload=keep
+terminal_output gfxterm
+set theme=/boot/grub/live/theme.txt
+G
+fi
+e "Jubatus OS 3.0 Live Session" ""
+e "Jubatus OS 3.0 Live Session Safe Graphics" "modprobe.blacklist=amdgpu,radeon,nouveau,i915,xe systemd.setenv=WLR_RENDERER=pixman systemd.setenv=LIBGL_ALWAYS_SOFTWARE=1"
+[ -n "$mb$me" ] && printf 'menuentry "Memtest86+" {\n if [ $grub_platform = efi ]; then chainloader /live/%s; else linux16 /live/%s; fi\n}\n' "$me" "$mb"
+e "Check Disc / Integrity Check" "jubatus.checkdisc=1"
+cat <<'G'
+menuentry "Boot from Local Drive" {
+ if [ $grub_platform = efi ]; then exit; else set root=(hd0); chainloader +1; fi
+}
+if [ "$grub_platform" = efi ]; then
+ menuentry "UEFI Firmware Settings" { fwsetup }
+fi
+menuentry "Reboot" { reboot }
+menuentry "Shutdown" { halt }
+G
+} > boot/grub/grub.cfg
+sed -i 's/^\( *menuentry "[^"]*"\) {/\1 --class jubatus {/' boot/grub/grub.cfg
+echo "--- grub.cfg:"; cat boot/grub/grub.cfg

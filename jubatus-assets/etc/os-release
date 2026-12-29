@@ -1,0 +1,10 @@
+PRETTY_NAME="Jubatus OS 3.0"
+NAME="Jubatus OS"
+VERSION_ID="3.0"
+VERSION="3.0 (Xyronix)"
+VERSION_CODENAME=xyronix
+ID=jubatus
+ID_LIKE=jubatus
+HOME_URL="https://github.com/xyronixstudios-coder"
+SUPPORT_URL="https://github.com/xyronixstudios-coder/Jubatus-Repo"
+BUG_REPORT_URL="https://github.com/xyronixstudios-coder/Jubatus-Repo/issues"

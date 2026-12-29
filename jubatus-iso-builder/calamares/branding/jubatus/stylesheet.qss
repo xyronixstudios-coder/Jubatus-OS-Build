@@ -1,0 +1,6 @@
+QMainWindow, QWidget { background: #14110f; color: #f7f1e8; }
+QPushButton { background: #2a241f; border-radius: 8px; }
+QPushButton:hover { background: #f2a93b; color: #1b1208; }
+QLineEdit, QComboBox, QListView, QTreeView { background: #1f1a16; border: 1px solid #3a322b; border-radius: 6px; }
+QProgressBar { background: #2a241f; border: 0; border-radius: 4px; }
+QProgressBar::chunk { background: #f2a93b; border-radius: 4px; }

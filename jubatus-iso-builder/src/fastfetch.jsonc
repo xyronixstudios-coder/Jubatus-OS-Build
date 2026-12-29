@@ -1,0 +1,12 @@
+{
+ "logo": {"type": "file", "source": "/usr/share/jubatus/logo.txt", "color": {"1": "yellow"}, "padding": {"right": 4}},
+ "display": {"separator": "  ", "color": {"keys": "yellow"}},
+ "modules": [
+  "title", {"type": "custom", "format": "╭──────────── system ────────────"},
+  {"type": "os", "key": "│ os    "}, {"type": "kernel", "key": "│ kernel"}, {"type": "packages", "key": "│ pkgs  "},
+  {"type": "de", "key": "│ de    "}, {"type": "shell", "key": "│ shell "}, {"type": "uptime", "key": "│ up    "},
+  {"type": "custom", "format": "├─────────── hardware ───────────"},
+  {"type": "cpu", "key": "│ cpu   "}, {"type": "gpu", "key": "│ gpu   "}, {"type": "memory", "key": "│ ram   "}, {"type": "disk", "key": "│ disk  "},
+  {"type": "custom", "format": "╰────────────────────────────────"}, "break", "colors"
+ ]
+}

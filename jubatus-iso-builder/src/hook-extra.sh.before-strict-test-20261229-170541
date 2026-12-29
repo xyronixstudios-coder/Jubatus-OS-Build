@@ -1,0 +1,128 @@
+# Jubatus: SilentSDDM kurulumu, QML kendi kendini onarma ve on test.
+fixqml() {  # uygulamayı ekransız çalıştırır, eksik QML modüllerinin paketini bulup kurar (en fazla 4 tur)
+  local out miss m u p i
+  for i in 1 2 3 4; do
+    out=$(QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software timeout -k 3 25 dbus-run-session -- "$@" 2>&1 || true)
+    pkill -f dbus-daemon 2>/dev/null || true; pkill -f sddm-greeter 2>/dev/null || true
+    miss=$(printf '%s\n' "$out" | sed -n 's/.*module "\([^"]*\)" is not installed.*/\1/p' | sort -u)
+    [ -n "$miss" ] || break
+    for m in $miss; do
+      u=$(printf '%s' "$m" | tr 'A-Z.' 'a-z-')
+      while [ -n "$u" ]; do
+        p="qml6-module-$u"
+        if apt-cache policy "$p" 2>/dev/null | grep -q 'Candidate: [0-9]'; then apt-get install -y --no-install-recommends "$p" >/dev/null 2>&1 && echo "QML modulu kuruldu: $p (istenen: $m)"; break; fi
+        case $u in *-*) u=${u%-*};; *) u="";; esac
+      done
+    done
+  done
+  printf '%s\n' "$out" | head -15
+}
+
+# SilentSDDM: Debian Trixie SDDM + Qt6 bagimliliklari
+AT=/usr/share/sddm/themes/silent
+
+for p in libqt6svg6 qml6-module-qtquick-virtualkeyboard \
+         qml6-module-qtmultimedia qt6-image-formats-plugins \
+         adwaita-icon-theme fontconfig; do
+    apt-get install -y --no-install-recommends "$p" ||
+        { echo "HATA: gerekli paket kurulamadi: $p"; exit 1; }
+done
+
+SDDM_VERSION=$(dpkg-query -W -f='${Version}' sddm 2>/dev/null || true)
+if [ -z "$SDDM_VERSION" ] ||
+   ! dpkg --compare-versions "$SDDM_VERSION" ge 0.21.0; then
+    echo "HATA: SilentSDDM icin SDDM 0.21 veya yenisi gerekli: $SDDM_VERSION"
+    exit 1
+fi
+
+# Upstream SilentSDDM kaynaklarini indir ve kur.
+TMP=$(mktemp -d)
+wget -q -O "$TMP/silent.tar.gz" \
+    https://codeload.github.com/uiriansan/SilentSDDM/tar.gz/refs/heads/main ||
+    { rm -rf "$TMP"; echo "HATA: SilentSDDM indirilemedi"; exit 1; }
+
+mkdir -p "$AT"
+tar -xzf "$TMP/silent.tar.gz" --strip-components=1 -C "$AT"
+rm -rf "$TMP"
+
+[ -f "$AT/metadata.desktop" ] ||
+    { echo "HATA: SilentSDDM metadata.desktop bulunamadi"; exit 1; }
+
+# Jubatus duvar kagidi.
+mkdir -p "$AT/backgrounds"
+if [ -f /var/lib/jubatus/wallpaper.png ]; then
+    cp /var/lib/jubatus/wallpaper.png "$AT/backgrounds/jubatus.png"
+elif [ -f /usr/share/backgrounds/jubatus/Jubatus-Default-Wallpaper.png ]; then
+    cp /usr/share/backgrounds/jubatus/Jubatus-Default-Wallpaper.png \
+       "$AT/backgrounds/jubatus.png"
+else
+    echo "HATA: Jubatus varsayilan duvar kagidi bulunamadi"
+    exit 1
+fi
+
+# Sistem dilinden tarih yerel ayarini al.
+SYS_LOCALE=$(sed -n 's/^LANG=//p' /etc/default/locale 2>/dev/null |
+             head -1 | tr -d '"' | cut -d. -f1)
+DATE_LOCALE=${SYS_LOCALE:-tr_TR}
+case "$DATE_LOCALE" in
+    C|POSIX) DATE_LOCALE=tr_TR ;;
+esac
+
+# SilentSDDM icin Jubatus yapilandirmasi.
+cat > "$AT/configs/jubatus.conf" <<EOF
+[LoginScreen]
+background=backgrounds/jubatus.png
+
+[LockScreen]
+background=backgrounds/jubatus.png
+
+[LockScreen.Date]
+locale=$DATE_LOCALE
+
+[LoginScreen.MenuArea]
+Session=true
+Layout=true
+Keyboard=true
+Power=true
+EOF
+
+sed -i 's|^ConfigFile=.*|ConfigFile=configs/jubatus.conf|' \
+    "$AT/metadata.desktop"
+
+grep -q '^ConfigFile=configs/jubatus.conf$' "$AT/metadata.desktop" ||
+    { echo "HATA: SilentSDDM config secilemedi"; exit 1; }
+
+# SilentSDDM fontlari.
+if [ -d "$AT/fonts" ]; then
+    mkdir -p /usr/share/fonts
+    cp -a "$AT/fonts/." /usr/share/fonts/
+    fc-cache -f >/dev/null 2>&1 || true
+fi
+
+# SDDM ayarlari.
+mkdir -p /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/10-jubatus.conf <<'EOF'
+[General]
+InputMethod=qtvirtualkeyboard
+GreeterEnvironment=QML2_IMPORT_PATH=/usr/share/sddm/themes/silent/components/,QT_IM_MODULE=qtvirtualkeyboard
+
+[Theme]
+Current=silent
+CursorTheme=Adwaita
+CursorSize=24
+EOF
+
+# GTK uygulamalarinda kucult / buyut / kapat dugmeleri.
+GC=$(command -v glib-compile-schemas ||
+     ls /usr/lib/*/glib-2.0/glib-compile-schemas 2>/dev/null | head -1 || true)
+if [ -n "$GC" ]; then
+    "$GC" /usr/share/glib-2.0/schemas
+else
+    echo "UYARI: glib-compile-schemas bulunamadi"
+fi
+
+# Nisora ve pencere yoneticisi "otomatik kurulmus" sayilip silinmesin
+for p in nisora wayfire sddm brightnessctl; do apt-mark manual $p >/dev/null 2>&1 || true; done
+SELF=/usr/share/jubatus/selftest.txt; mkdir -p /usr/share/jubatus
+{ echo "== SDDM greeter: SilentSDDM"; if command -v sddm-greeter-qt6 >/dev/null; then (cd "$AT" && QT_IM_MODULE=qtvirtualkeyboard QML2_IMPORT_PATH="$AT/components/" fixqml sddm-greeter-qt6 --test-mode --theme .); else echo "HATA: sddm-greeter-qt6 yok"; exit 1; fi; } > "$SELF" 2>&1 || true
+cat "$SELF"
