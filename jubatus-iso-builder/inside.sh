@@ -99,7 +99,7 @@ if [ $V = gui ]; then
  printf '[Desktop Entry]\nType=Application\nName=Install Jubatus OS\nName[tr]=Jubatus OS Kur\nExec=sudo -E /usr/local/bin/jubatus-calamares\nIcon=/opt/jubatus/logo.png\n' > $I/etc/skel/Desktop/install.desktop; chmod 755 $I/etc/skel/Desktop/install.desktop
  mkdir -p $I/etc/calamares-safe; sed 's/ jubatus_desktops_install,//; s/ packagechooser@jubatus_desktops,//' $I/etc/calamares/settings.conf > $I/etc/calamares-safe/settings.conf
  ln -s /etc/calamares/branding $I/etc/calamares-safe/branding; ln -s /etc/calamares/modules $I/etc/calamares-safe/modules
- printf '[Unit]\nConditionPathExists=/var/lib/jubatus/harden-pending\n[Service]\nType=oneshot\nNice=15\nExecStartPre=/bin/sleep 45\nTimeoutStartSec=1500\nWorkingDirectory=/opt/jubatus/harden\nExecStart=/bin/bash ./install.sh --harden --yes\nExecStartPost=/bin/rm /var/lib/jubatus/harden-pending\n[Install]\nWantedBy=multi-user.target\n' > $I/etc/systemd/system/jubatus-harden.service
+ printf '[Unit]\nConditionPathExists=/var/lib/jubatus/harden-pending\nConditionKernelCommandLine=!boot=live\n[Service]\nType=oneshot\nNice=15\nEnvironment=DEBIAN_FRONTEND=noninteractive APT_LISTCHANGES_FRONTEND=none APT_LISTBUGS_FRONTEND=none\nTimeoutStartSec=5400\nWorkingDirectory=/opt/jubatus/harden\nExecStart=/bin/sh -c "if command -v jubatus-protocol >/dev/null; then exec jubatus-protocol harden --yes; else exec bash ./install.sh --harden --yes; fi"\nExecStartPost=/bin/rm /var/lib/jubatus/harden-pending\n[Install]\nWantedBy=multi-user.target\n' > $I/etc/systemd/system/jubatus-harden.service
 cat > $I/usr/local/bin/jubatus-live-login <<'S'
 #!/bin/sh
 s=$(cat /etc/jubatus-session)

@@ -38,6 +38,6 @@ if X in c["debs"] and s.run(["dpkg","-s",X],capture_output=True).returncode!=0:
                 for f in glob.glob("/opt/jubatus/extra/*.deb")+["/var/tmp/xyronix-ai.deb"]: pathlib.Path(f).unlink(missing_ok=True)
     except Exception as e: warn.append("xyronix-ai: %s"%e); print("UYARI: xyronix-ai kurulamadi:",e,flush=True)
 if {"jubatus-security","jubatus-recovery-interop-protocol"}&set(c["debs"]):
-    pathlib.Path("/var/lib/jubatus/harden-pending").touch(); run("systemctl","start","--no-block","jubatus-harden.service")
+    pathlib.Path("/var/lib/jubatus/harden-pending").touch(); print("Güvenlik sertleştirmesi uygulanıyor, uzun sürebilir. Bilgisayarı kapatmayın. / Applying security hardening, this can take a long time. Do not power off.",flush=True); run("systemctl","start","jubatus-harden.service")
 print("Tamamlandi."+(" Uyarilar: "+"; ".join(warn) if warn else ""),flush=True)
 sys.exit(0)

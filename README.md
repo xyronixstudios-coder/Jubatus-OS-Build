@@ -366,29 +366,6 @@ jubatus-diag
 
 ## Known issues
 
-### “Check Disc” reports a failure on freshly built images
-
-The boot image `boot/grub/grub_eltorito` is modified while the ISO is written, after its checksum was recorded. The medium is not damaged, but the check fails. After building, remove that single entry from the checksum list (requires `xorriso`):
-
-```sh
-sudo ISO=out/YOUR-IMAGE.iso bash <<'FIX'
-set -e
-export LC_ALL=C
-ISO=$(realpath "$ISO")
-T=$(mktemp -d "$(dirname "$ISO")/.fix.XXXXXX")
-trap 'chmod -R u+w "$T"; rm -rf "$T"' EXIT
-xorriso -osirrox on -indev "$ISO" -extract /sha256sum.txt "$T/sha256sum.txt"
-chmod u+w "$T/sha256sum.txt"
-sed -i '\#boot/grub/grub_eltorito$#d' "$T/sha256sum.txt"
-xorriso -indev "$ISO" -outdev "$T/new.iso" -boot_image any replay -map "$T/sha256sum.txt" /sha256sum.txt
-xorriso -osirrox on -indev "$T/new.iso" -extract / "$T/x"
-(cd "$T/x" && sha256sum -c --quiet sha256sum.txt)
-mv "$T/new.iso" "$ISO"
-cd "$(dirname "$ISO")" && sha256sum "$(basename "$ISO")" > "$(basename "$ISO").sha256"
-echo "Fixed: $ISO"
-FIX
-```
-
 ### Other limitations
 
 - Optional desktop environments are only installed when the computer is online during installation. Without a connection they must be installed manually later, despite the installer text mentioning first boot.
