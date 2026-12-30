@@ -139,7 +139,7 @@ curl -fsSL https://raw.githubusercontent.com/xyronixstudios-coder/Jubatus-Packag
 
 ### Jubatus Security and the Recovery Interop Protocol
 
-The protocol is distributed as `.deb` and `.tar.gz`; Jubatus Security as `.deb` and AppImage. The protocol’s design target is a Lynis hardening score of 85–90.
+The protocol is distributed as `.deb` and `.tar.gz`; Jubatus Security as `.deb` and AppImage.
 
 ```sh
 sudo jubatus-protocol apply          # preview the changes
@@ -365,8 +365,6 @@ jubatus-diag
 | Build fails | Read `out/build-<edition>.log`; retry with `MODE=purge`. |
 
 ## Known issues
-
-### Other limitations
 
 - Optional desktop environments are only installed when the computer is online during installation. Without a connection they must be installed manually later, despite the installer text mentioning first boot.
 - The Breeze login theme depends on Plasma libraries, so some KDE components are present even when KDE Plasma is not selected. The Plasma session stays hidden unless chosen.
